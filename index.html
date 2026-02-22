@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="UniChoice — AI-based university admission prediction platform in Kazakhstan">
+<title>UniChoice — Kazakhstan</title>
+
+<link rel="icon" type="image/png" href="UniChoice.png">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+body{
+  font-family:'Poppins',sans-serif;
+  margin:0;
+  background: linear-gradient(120deg, #ffe6f0, #fff0f6);
+}
+
+header{
+  background: linear-gradient(90deg, #ff4d94, #ff66b3);
+  color:white;
+  padding:25px;
+  text-align:center;
+  font-size:28px;
+  font-weight:700;
+  box-shadow:0 4px 12px rgba(0,0,0,0.2);
+}
+
+main{
+  max-width:1100px;
+  margin:auto;
+  padding:25px;
+}
+
+.card{
+  background:white;
+  padding:22px;
+  border-radius:16px;
+  margin-bottom:25px;
+  box-shadow:0 8px 20px rgba(0,0,0,0.08);
+  transition:0.3s;
+}
+
+.card:hover{
+  transform: translateY(-4px);
+  box-shadow:0 12px 28px rgba(0,0,0,0.15);
+}
+
+input,select,button{
+  width:100%;
+  padding:12px;
+  margin-top:6px;
+  border-radius:10px;
+  border:1px solid #ffb3d1;
+  font-size:14px;
+  box-sizing:border-box;
+}
+
+button{
+  background:#ff4d94;
+  color:white;
+  border:none;
+  cursor:pointer;
+  margin-top:12px;
+  font-weight:600;
+}
+
+button:hover{background:#e60073;}
+
+.university{
+  background:#fff0f6;
+  padding:15px;
+  border-radius:12px;
+  margin-bottom:15px;
+}
+
+.progress{
+  background:#ddd;
+  border-radius:8px;
+  overflow:hidden;
+  margin-top:5px;
+}
+
+.progress-bar{
+  background:#ff4d94;
+  color:white;
+  padding:4px;
+  text-align:center;
+}
+
+.high{color:green;font-weight:bold;}
+.medium{color:orange;font-weight:bold;}
+.low{color:red;font-weight:bold;}
+.top3{border:2px solid gold;}
+
+@media(max-width:768px){
+  main{padding:15px;}
+}
+</style>
+</head>
+
+<body>
+
+<header>🎓 UniChoice Pro — Kazakhstan</header>
+
+<main>
+
+<div class="card">
+<h2>Enter Your Data</h2>
+
+<label>City:</label>
+<select id="city">
+<option value="all">All</option>
+</select>
+
+<label>GPA (0–4):</label>
+<input type="number" id="gpa" step="0.01">
+
+<label>IELTS (0–9):</label>
+<input type="number" id="ielts" step="0.5">
+
+<label>UNT (0–140):</label>
+<input type="number" id="ent">
+
+<label>Major:</label>
+<select id="major">
+<option value="engineering">Engineering</option>
+<option value="it">IT</option>
+<option value="medicine">Medicine</option>
+<option value="business">Business</option>
+<option value="law">Law</option>
+<option value="education">Education</option>
+<option value="science">Science</option>
+<option value="arts">Arts</option>
+</select>
+
+<label>Extracurriculars:</label>
+<select id="extra">
+<option value="none">None</option>
+<option value="basic">Basic</option>
+<option value="strong">Strong</option>
+<option value="exceptional">Exceptional</option>
+</select>
+
+<button onclick="calculate()">Show Results</button>
+<button onclick="window.print()">Save as PDF</button>
+</div>
+
+<div class="card" id="aiBox">🧠 AI advice will appear here</div>
+
+<div class="card">
+<h2>🔥 Top 3 Best Options</h2>
+<div id="top3"></div>
+</div>
+
+<div class="card">
+<h2>All Results</h2>
+<div id="results"></div>
+</div>
+
+</main>
+
+<script>
+const universities = [
+{name:"Nazarbayev University",location:"Astana",minGPA:3.6,minIELTS:6.5,minENT:120,tuition:0,majors:["engineering","it","medicine","science"]},
+{name:"KBTU",location:"Almaty",minGPA:3.1,minIELTS:6,minENT:95,tuition:2500000,majors:["engineering","it","business"]},
+{name:"ENU",location:"Astana",minGPA:2.9,minIELTS:5.5,minENT:80,tuition:1500000,majors:["law","education","science","it"]},
+{name:"SDU",location:"Kaskelen",minGPA:3.0,minIELTS:6,minENT:88,tuition:2100000,majors:["it","engineering","business"]},
+{name:"Kozybayev University",location:"Petropavl",minGPA:2.4,minIELTS:5,minENT:58,tuition:900000,majors:["education","science","engineering","it"]}
+];
+
+const citySelect = document.getElementById("city");
+[...new Set(universities.map(u=>u.location))].sort().forEach(c=>{
+  let opt=document.createElement("option");
+  opt.value=c;
+  opt.innerText=c;
+  citySelect.appendChild(opt);
+});
+
+function calculate(){
+  const gpa=parseFloat(gpa.value);
+  const ielts=parseFloat(document.getElementById("ielts").value);
+  const ent=parseFloat(document.getElementById("ent").value);
+  const major=document.getElementById("major").value;
+  const city=document.getElementById("city").value;
+
+  if(isNaN(gpa)||isNaN(ielts)||isNaN(ent)){
+    results.innerHTML="⚠️ Fill all fields.";
+    return;
+  }
+
+  let list=universities.filter(u=>
+    u.majors.includes(major) &&
+    (city==="all"||u.location===city)
+  ).map(u=>{
+    let score=Math.round(
+      ((gpa-u.minGPA)*40)+
+      ((ielts-u.minIELTS)*30)+
+      ((ent-u.minENT)/20*30)
+    );
+    score=Math.max(0,Math.min(100,score));
+    return {...u,score};
+  }).sort((a,b)=>b.score-a.score);
+
+  results.innerHTML="";
+  top3.innerHTML="";
+
+  list.forEach((u,i)=>{
+    let html=`
+<div class="university ${i<3?'top3':''}">
+<strong>${u.name}</strong><br>
+📍 ${u.location}<br>
+💰 ${u.tuition===0?'Full Grant':u.tuition+' KZT'}<br>
+Chance: <strong>${u.score}%</strong>
+<div class="progress">
+<div class="progress-bar" style="width:${u.score}%">${u.score}%</div>
+</div>
+</div>`;
+    results.innerHTML+=html;
+    if(i<3) top3.innerHTML+=html;
+  });
+}
+</script>
+
+<div style="text-align:center;margin:20px;font-size:14px;">
+📱 Telegram:
+<a href="https://t.me/UniChoicePro_bot" target="_blank" rel="noopener noreferrer">
+https://t.me/UniChoicePro_bot
+</a>
+</div>
+
+</body>
+</html>
