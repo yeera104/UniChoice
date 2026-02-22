@@ -2,12 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="UniChoice — AI-based university admission prediction platform in Kazakhstan">
 <title>UniChoice — Kazakhstan</title>
-
 <link rel="icon" type="image/png" href="UniChoice.png">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
 
 <style>
 body{
@@ -15,7 +12,6 @@ body{
   margin:0;
   background: linear-gradient(120deg, #ffe6f0, #fff0f6);
 }
-
 header{
   background: linear-gradient(90deg, #ff4d94, #ff66b3);
   color:white;
@@ -25,27 +21,23 @@ header{
   font-weight:700;
   box-shadow:0 4px 12px rgba(0,0,0,0.2);
 }
-
 main{
   max-width:1100px;
   margin:auto;
   padding:25px;
 }
-
 .card{
   background:white;
   padding:22px;
   border-radius:16px;
   margin-bottom:25px;
   box-shadow:0 8px 20px rgba(0,0,0,0.08);
-  transition:0.3s;
+  transition: transform 0.3s, box-shadow 0.3s;
 }
-
 .card:hover{
   transform: translateY(-4px);
   box-shadow:0 12px 28px rgba(0,0,0,0.15);
 }
-
 input,select,button{
   width:100%;
   padding:12px;
@@ -53,9 +45,7 @@ input,select,button{
   border-radius:10px;
   border:1px solid #ffb3d1;
   font-size:14px;
-  box-sizing:border-box;
 }
-
 button{
   background:#ff4d94;
   color:white;
@@ -63,8 +53,8 @@ button{
   cursor:pointer;
   margin-top:12px;
   font-weight:600;
+  transition: background 0.3s;
 }
-
 button:hover{background:#e60073;}
 
 .university{
@@ -73,29 +63,22 @@ button:hover{background:#e60073;}
   border-radius:12px;
   margin-bottom:15px;
 }
-
 .progress{
   background:#ddd;
   border-radius:8px;
   overflow:hidden;
   margin-top:5px;
 }
-
 .progress-bar{
   background:#ff4d94;
   color:white;
   padding:4px;
   text-align:center;
 }
-
 .high{color:green;font-weight:bold;}
 .medium{color:orange;font-weight:bold;}
 .low{color:red;font-weight:bold;}
 .top3{border:2px solid gold;}
-
-@media(max-width:768px){
-  main{padding:15px;}
-}
 </style>
 </head>
 
@@ -158,75 +141,178 @@ button:hover{background:#e60073;}
 <div id="results"></div>
 </div>
 
-</main>
+<div class="card" id="analytics">
+<h2>📊 Analytics</h2>
+<div id="analyticsContent"></div>
+</div>
+
+<div class="card">
+<h2>💡 Killer Pitch</h2>
+<p>UniChoice is an AI-powered platform for predicting university admissions in Kazakhstan.
+The system analyzes a student's academic profile and compares it with university requirements to help make strategic admission decisions.</p>
+<p>Scaling potential:</p>
+<ul>
+<li>Integration with official Ministry of Education data</li>
+<li>Personal student dashboard</li>
+<li>Scholarship integration</li>
+<li>Analytics for schools</li>
+</ul>
+</div>
 
 <script>
+
 const universities = [
-{name:"Nazarbayev University",location:"Astana",minGPA:3.6,minIELTS:6.5,minENT:120,tuition:0,majors:["engineering","it","medicine","science"]},
-{name:"KBTU",location:"Almaty",minGPA:3.1,minIELTS:6,minENT:95,tuition:2500000,majors:["engineering","it","business"]},
-{name:"ENU",location:"Astana",minGPA:2.9,minIELTS:5.5,minENT:80,tuition:1500000,majors:["law","education","science","it"]},
-{name:"SDU",location:"Kaskelen",minGPA:3.0,minIELTS:6,minENT:88,tuition:2100000,majors:["it","engineering","business"]},
-{name:"Kozybayev University",location:"Petropavl",minGPA:2.4,minIELTS:5,minENT:58,tuition:900000,majors:["education","science","engineering","it"]}
+
+{name:"Nazarbayev University",location:"Astana",minGPA:3.6,minIELTS:6.5,minENT:120,tuition:0,grants:true,majors:["engineering","it","medicine","science"]},
+{name:"Al-Farabi KazNU",location:"Almaty",minGPA:3.0,minIELTS:5.5,minENT:85,tuition:1800000,grants:true,majors:["law","science","education","business"]},
+{name:"ENU named after L.N. Gumilyov",location:"Astana",minGPA:2.9,minIELTS:5.5,minENT:80,tuition:1500000,grants:true,majors:["law","education","science","it"]},
+{name:"KBTU",location:"Almaty",minGPA:3.1,minIELTS:6,minENT:95,tuition:2500000,grants:true,majors:["engineering","it","business"]},
+{name:"Satbayev University",location:"Almaty",minGPA:2.9,minIELTS:5.5,minENT:85,tuition:1600000,grants:true,majors:["engineering","science"]},
+{name:"Astana IT University",location:"Astana",minGPA:3.0,minIELTS:6,minENT:85,tuition:2000000,grants:true,majors:["it","engineering"]},
+{name:"SDU University",location:"Kaskelen",minGPA:3.0,minIELTS:6,minENT:88,tuition:2100000,grants:true,majors:["it","engineering","business"]},
+
+{name:"Asfendiyarov KazNMU",location:"Almaty",minGPA:3.0,minIELTS:5.5,minENT:90,tuition:2200000,grants:true,majors:["medicine"]},
+{name:"Karaganda Medical University",location:"Karaganda",minGPA:2.9,minIELTS:5.5,minENT:85,tuition:1500000,grants:true,majors:["medicine"]},
+{name:"Kostanay Medical University",location:"Kostanay",minGPA:2.8,minIELTS:5.5,minENT:80,tuition:1400000,grants:true,majors:["medicine"]},
+{name:"Aktobe Medical University",location:"Aktobe",minGPA:2.7,minIELTS:5,minENT:78,tuition:1300000,grants:true,majors:["medicine"]},
+{name:"Semey Medical University",location:"Semey",minGPA:2.7,minIELTS:5,minENT:75,tuition:1250000,grants:true,majors:["medicine"]},
+
+{name:"KIMEP University",location:"Almaty",minGPA:3.2,minIELTS:6,minENT:90,tuition:3500000,grants:true,majors:["business","law"]},
+{name:"Narxoz University",location:"Almaty",minGPA:2.6,minIELTS:5,minENT:65,tuition:1800000,grants:true,majors:["business"]},
+{name:"AlmaU",location:"Almaty",minGPA:2.8,minIELTS:5.5,minENT:75,tuition:2000000,grants:true,majors:["business"]},
+{name:"UIB",location:"Almaty",minGPA:2.5,minIELTS:5,minENT:62,tuition:1700000,grants:true,majors:["business","it"]},
+
+{name:"Kozybayev University",location:"Petropavl",minGPA:2.4,minIELTS:5,minENT:58,tuition:900000,grants:true,majors:["education","science","engineering","it"]},
+{name:"Shakarim University",location:"Semey",minGPA:2.4,minIELTS:5,minENT:55,tuition:850000,grants:true,majors:["education","science","arts"]},
+{name:"Karaganda Technical University",location:"Karaganda",minGPA:2.7,minIELTS:5,minENT:75,tuition:1300000,grants:true,majors:["engineering"]},
+{name:"EKTU named after D. Serikbayev",location:"Ust-Kamenogorsk",minGPA:2.6,minIELTS:5,minENT:70,tuition:1200000,grants:true,majors:["engineering"]},
+{name:"Turan University",location:"Almaty",minGPA:2.5,minIELTS:5,minENT:60,tuition:1600000,grants:true,majors:["business","law","arts"]}
+
 ];
 
 const citySelect = document.getElementById("city");
-[...new Set(universities.map(u=>u.location))].sort().forEach(c=>{
-  let opt=document.createElement("option");
-  opt.value=c;
-  opt.innerText=c;
+const cities = [...new Set(universities.map(u=>u.location))].sort();
+cities.forEach(c=>{
+  let opt = document.createElement("option");
+  opt.value = c;
+  opt.innerText = c;
   citySelect.appendChild(opt);
 });
 
+function bonus(level){
+  if(level==="exceptional")return 0.3;
+  if(level==="strong")return 0.2;
+  if(level==="basic")return 0.1;
+  return 0;
+}
+
+function advice(gpa,ielts,ent){
+  if(gpa<2.5)return "Improve your GPA.";
+  if(ielts<5.5)return "Improve your English level.";
+  if(ent>120)return "You can apply to top universities!";
+  if(ent>90)return "You have strong chances.";
+  return "Consider increasing your UNT score.";
+}
+
+function chance(gpa,ielts,ent,u,extra){
+  let score=0;
+  score+=Math.max(0,Math.min(1,(gpa+extra-u.minGPA)/0.6))*40;
+  score+=Math.max(0,Math.min(1,(ielts-u.minIELTS)/0.7))*30;
+  score+=Math.max(0,Math.min(1,(ent-u.minENT)/20))*30;
+  score=Math.min(100,Math.round(score));
+
+  let level="🔴 Reach";
+  if(score>=70) level="🟢 Safety";
+  else if(score>=40) level="🟡 Target";
+
+  return {score,level};
+}
+
+function explain(gpa,ielts,ent,u){
+  let lines=[];
+  let diffGPA=(gpa-u.minGPA).toFixed(2);
+  let diffIELTS=(ielts-u.minIELTS).toFixed(1);
+  let diffENT=(ent-u.minENT);
+  if(diffGPA>0) lines.push(`GPA above minimum by +${diffGPA}`);
+  else lines.push(`GPA below minimum by ${Math.abs(diffGPA)}`);
+  if(diffIELTS>=0) lines.push(`IELTS meets requirement (+${diffIELTS})`);
+  else lines.push(`IELTS below minimum by ${Math.abs(diffIELTS)}`);
+  if(diffENT>=0) lines.push(`UNT above minimum by +${diffENT}`);
+  else lines.push(`UNT below minimum by ${Math.abs(diffENT)}`);
+  return lines.join("<br>");
+}
+
 function calculate(){
-  const gpa=parseFloat(gpa.value);
+  const gpa=parseFloat(document.getElementById("gpa").value);
   const ielts=parseFloat(document.getElementById("ielts").value);
   const ent=parseFloat(document.getElementById("ent").value);
   const major=document.getElementById("major").value;
+  const extraLevel=document.getElementById("extra").value;
   const city=document.getElementById("city").value;
 
   if(isNaN(gpa)||isNaN(ielts)||isNaN(ent)){
-    results.innerHTML="⚠️ Fill all fields.";
+    document.getElementById("results").innerHTML="⚠️ Please fill in all fields.";
     return;
   }
 
-  let list=universities.filter(u=>
+  document.getElementById("aiBox").innerHTML="🧠 "+advice(gpa,ielts,ent);
+
+  let filtered=universities.filter(u=>
     u.majors.includes(major) &&
     (city==="all"||u.location===city)
-  ).map(u=>{
-    let score=Math.round(
-      ((gpa-u.minGPA)*40)+
-      ((ielts-u.minIELTS)*30)+
-      ((ent-u.minENT)/20*30)
-    );
-    score=Math.max(0,Math.min(100,score));
-    return {...u,score};
-  }).sort((a,b)=>b.score-a.score);
+  );
 
-  results.innerHTML="";
-  top3.innerHTML="";
+  let list=filtered.map(u=>{
+    let ch=chance(gpa,ielts,ent,u,bonus(extraLevel));
+    return {...u,chScore:ch.score,chLevel:ch.level,explanation:explain(gpa,ielts,ent,u)};
+  }).sort((a,b)=>b.chScore-a.chScore);
+
+  document.getElementById("results").innerHTML="";
+  document.getElementById("top3").innerHTML="";
 
   list.forEach((u,i)=>{
+    let cls="low";
+    if(u.chScore>=70)cls="high";
+    else if(u.chScore>=40)cls="medium";
+
     let html=`
 <div class="university ${i<3?'top3':''}">
 <strong>${u.name}</strong><br>
 📍 ${u.location}<br>
 💰 ${u.tuition===0?'Full Grant':u.tuition+' KZT'}<br>
-Chance: <strong>${u.score}%</strong>
+Status: <strong>${u.chLevel}</strong><br>
+Chance: <span class="${cls}">${u.chScore}%</span>
 <div class="progress">
-<div class="progress-bar" style="width:${u.score}%">${u.score}%</div>
+<div class="progress-bar" style="width:${u.chScore}%">${u.chScore}%</div>
 </div>
-</div>`;
-    results.innerHTML+=html;
-    if(i<3) top3.innerHTML+=html;
+<div style="font-size:13px; margin-top:5px; color:#555;">
+${u.explanation}
+</div>
+</div>
+`;
+
+    document.getElementById("results").innerHTML+=html;
+    if(i<3) document.getElementById("top3").innerHTML+=html;
   });
+
+  if(list.length>0){
+    let avgENT = (list.reduce((sum,u)=>sum+u.minENT,0)/list.length).toFixed(1);
+    let maxTU = list.reduce((prev,u)=>u.tuition>prev.tuition?u:prev,{tuition:0});
+    let minTU = list.reduce((prev,u)=>u.tuition<prev.tuition?u:prev,{tuition:Infinity});
+    document.getElementById("analyticsContent").innerHTML=`
+📊 Average minimum UNT for selected major: <strong>${avgENT}</strong><br>
+📈 Most competitive university: <strong>${maxTU.name}</strong><br>
+📉 Most affordable university: <strong>${minTU.name}</strong>
+`;
+  } else {
+    document.getElementById("analyticsContent").innerHTML="No data available.";
+  }
 }
+
 </script>
 
-<div style="text-align:center;margin:20px;font-size:14px;">
-📱 Telegram:
-<a href="https://t.me/UniChoicePro_bot" target="_blank" rel="noopener noreferrer">
-https://t.me/UniChoicePro_bot
-</a>
+<div style="text-align:center; margin:20px; font-size:14px;">
+📱 Our Telegram bot: <a href="https://t.me/UniChoicePro_bot" target="_blank">https://t.me/UniChoicePro_bot</a>
 </div>
 
 </body>
